@@ -1,0 +1,499 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HSK 2 - Động từ (2)</title>
+    <style>
+        /* Cấu hình Font chữ theo yêu cầu */
+        body {
+            font-family: 'Arial', sans-serif;
+            background-color: #f5f7fa;
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            position: relative;
+            box-sizing: border-box;
+        }
+
+        /* Thiết lập Watermark cố định cho tất cả các màn hình */
+        body::before {
+            content: "fanqiuzhuanglaoshi";
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%) rotate(-30deg);
+            font-size: 4rem;
+            color: rgba(0, 0, 0, 0.04);
+            pointer-events: none;
+            white-space: nowrap;
+            z-index: 1000;
+            font-family: 'Arial', sans-serif;
+        }
+
+        .container {
+            background-color: #ffffff;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            padding: 30px;
+            width: 100%;
+            max-width: 1200px;
+            z-index: 1;
+        }
+
+        h1 {
+            text-align: center;
+            color: #2c3e50;
+            font-size: 2.5rem;
+            margin-bottom: 30px;
+        }
+
+        /* Font tiếng Trung chân phương KaiTi */
+        .zh {
+            font-family: 'KaiTi', 'STKaiti', 'SimSun', serif;
+            font-weight: bold;
+        }
+
+        /* Màn hình học tập (Grid 3x6) + Khu vực đăng nhập */
+        .study-screen {
+            display: flex;
+            gap: 30px;
+            flex-direction: row;
+        }
+
+        @media (max-width: 900px) {
+            .study-screen {
+                flex-direction: column;
+            }
+        }
+
+        .vocab-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 15px;
+            flex: 3;
+        }
+
+        .vocab-card {
+            background: #fff;
+            border: 2px solid #e2e8f0;
+            border-radius: 8px;
+            padding: 15px;
+            text-align: center;
+            transition: transform 0.2s;
+        }
+
+        .vocab-card:hover {
+            transform: translateY(-2px);
+            border-color: #e67e22;
+        }
+
+        .vocab-card .zh {
+            font-size: 2rem;
+            color: #2c3e50;
+        }
+
+        .vocab-card .pinyin {
+            font-size: 1.1rem;
+            color: #7f8c8d;
+            margin: 5px 0;
+        }
+
+        .vocab-card .meaning {
+            font-size: 1.2rem;
+            color: #d35400;
+            font-weight: bold;
+        }
+
+        /* Hình minh họa bằng icon emoji đồng bộ, sinh động */
+        .vocab-pic {
+            width: 50px;
+            height: 50px;
+            margin: 10px auto 0;
+            background: #fff3e0;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+        }
+
+        .login-box {
+            flex: 1;
+            background: #f8fafc;
+            border: 2px dashed #cbd5e1;
+            border-radius: 12px;
+            padding: 25px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            height: fit-content;
+            position: sticky;
+            top: 20px;
+        }
+
+        .login-box h2 {
+            margin-top: 0;
+            font-size: 1.5rem;
+            color: #475569;
+            text-align: center;
+        }
+
+        input[type="text"] {
+            width: 100%;
+            padding: 12px;
+            font-size: 1.1rem;
+            border: 2px solid #cbd5e1;
+            border-radius: 6px;
+            margin-bottom: 15px;
+            box-sizing: border-box;
+            text-align: center;
+        }
+
+        button {
+            width: 100%;
+            background-color: #e67e22;
+            color: white;
+            border: none;
+            padding: 14px;
+            font-size: 1.2rem;
+            font-weight: bold;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        button:hover {
+            background-color: #d35400;
+        }
+
+        /* Màn hình Quiz */
+        .quiz-screen {
+            display: none;
+            max-width: 600px;
+            margin: 0 auto;
+            text-align: center;
+        }
+
+        .progress {
+            font-size: 1.1rem;
+            color: #7f8c8d;
+            margin-bottom: 15px;
+        }
+
+        .question-box {
+            background: #f8fafc;
+            padding: 25px;
+            border-radius: 12px;
+            margin-bottom: 25px;
+            border: 2px solid #e2e8f0;
+            transition: background-color 0.1s ease;
+        }
+
+        .question-box .zh {
+            font-size: 3.5rem;
+            color: #2c3e50;
+            margin: 0;
+        }
+
+        .question-box .pinyin {
+            font-size: 1.5rem;
+            color: #7f8c8d;
+            margin: 10px 0 0 0;
+        }
+
+        .options-grid {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .option-btn {
+            background: #ffffff;
+            border: 2px solid #cbd5e1;
+            color: #000000; /* Chữ đen theo yêu cầu */
+            padding: 16px;
+            font-size: 1.3rem;
+            text-align: left;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s;
+            width: 100%;
+        }
+
+        .option-btn:hover {
+            background: #f1f5f9;
+            border-color: #94a3b8;
+        }
+
+        /* Hiệu ứng nháy đỏ khi chọn sai */
+        @keyframes flash-red {
+            0%, 100% { background-color: #ffffff; }
+            50% { background-color: #fca5a5; border-color: #ef4444; }
+        }
+
+        .wrong-flash {
+            animation: flash-red 0.4s ease-in-out 2;
+        }
+
+        /* Hiện đáp án đúng màu xanh khi làm sai */
+        .correct-highlight {
+            background-color: #86efac !important;
+            border-color: #22c55e !important;
+            color: #065f46 !important;
+        }
+
+        /* Màn hình kết quả */
+        .result-screen {
+            display: none;
+            max-width: 500px;
+            margin: 0 auto;
+            text-align: center;
+        }
+
+        .result-score {
+            font-size: 2rem;
+            font-weight: bold;
+            margin: 20px 0;
+            color: #2c3e50;
+        }
+
+        .result-msg {
+            font-size: 1.5rem;
+            font-weight: bold;
+            padding: 15px;
+            border-radius: 8px;
+            background: #f0fdf4;
+            color: #166534;
+            margin-bottom: 25px;
+        }
+
+        .msg-low {
+            background: #fff1f2;
+            color: #991b1b;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <h1>HSK 2 - Động từ (2)</h1>
+
+        <div id="studyScreen" class="study-screen">
+            <div class="vocab-grid" id="vocabGrid"></div>
+
+            <div class="login-box">
+                <h2>Luyện Tập Ngay</h2>
+                <input type="text" id="usernameInput" placeholder="Nhập tên của bạn..." autocomplete="off">
+                <button onclick="startQuiz()">Bắt đầu luyện tập</button>
+            </div>
+        </div>
+
+        <div id="quizScreen" class="quiz-screen">
+            <div class="progress" id="progressText">Câu hỏi: 1 / 18</div>
+            <div class="question-box">
+                <p class="zh" id="qChinease">跑步</p>
+                <p class="pinyin" id="qPinyin">pǎobù</p>
+            </div>
+            <div class="options-grid">
+                <button class="option-btn" onclick="checkAnswer(0)">A. <span id="opt0">chạy bộ</span></button>
+                <button class="option-btn" onclick="checkAnswer(1)">B. <span id="opt1">dậy</span></button>
+                <button class="option-btn" onclick="checkAnswer(2)">C. <span id="opt2">khiến</span></button>
+                <button class="option-btn" onclick="checkAnswer(3)">D. <span id="opt3">đi làm</span></button>
+            </div>
+        </div>
+
+        <div id="resultScreen" class="result-screen">
+            <h2>KẾT QUẢ LUYỆN TẬP</h2>
+            <div class="result-score" id="resultUser">Học sinh: </div>
+            <div class="result-score" id="resultScore">Điểm số: 0 / 18</div>
+            <div id="resultMsg" class="result-msg">Chúc mừng!</div>
+            <button onclick="restartQuiz()">Làm lại bài</button>
+        </div>
+    </div>
+
+    <script>
+        // Danh sách dữ liệu mới gồm 18 từ vựng động từ (2) và icon tương ứng
+        const vocabList = [
+            { id: 1, word: "跑步", pinyin: "pǎobù", translation: "chạy bộ", icon: "🏃" },
+            { id: 2, word: "起床", pinyin: "qǐchuáng", translation: "dậy", icon: "⏰" },
+            { id: 3, word: "让", pinyin: "ràng", translation: "khiến", icon: "👉" },
+            { id: 4, word: "上班", pinyin: "shàngbān", translation: "đi làm", icon: "💼" },
+            { id: 5, word: "生病", pinyin: "shēngbìng", translation: "bị bệnh", icon: "🤒" },
+            { id: 6, word: "休息", pinyin: "xiūxi", translation: "nghỉ ngơi", icon: "🛌" },
+            { id: 7, word: "送", pinyin: "sòng", translation: "tặng, đưa", icon: "🎁" },
+            { id: 8, word: "踢足球", pinyin: "tī zúqiú", translation: "đá bóng", icon: "⚽" },
+            { id: 9, word: "玩", pinyin: "wán", translation: "chơi", icon: "🎮" },
+            { id: 10, word: "完", pinyin: "wán", translation: "làm xong", icon: "✅" },
+            { id: 11, word: "希望", pinyin: "xīwàng", translation: "hi vọng", icon: "🌟" },
+            { id: 12, word: "洗", pinyin: "xǐ", translation: "tẩy, rửa", icon: "🧼" },
+            { id: 13, word: "笑", pinyin: "xiào", translation: "cười", icon: "😄" },
+            { id: 14, word: "游泳", pinyin: "yóuyǒng", translation: "bơi lội", icon: "🏊" },
+            { id: 15, word: "运动", pinyin: "yùndòng", translation: "vận động", icon: "🏋️" },
+            { id: 16, word: "找", pinyin: "zhǎo", translation: "tìm kiếm", icon: "🔍" },
+            { id: 17, word: "知道", pinyin: "zhīdào", translation: "biết", icon: "💡" },
+            { id: 18, word: "走", pinyin: "zǒu", translation: "đi", icon: "🚶" }
+        ];
+
+        // Đổ dữ liệu vào ô lưới học tập ban đầu (Grid 3x6)
+        const vocabGrid = document.getElementById('vocabGrid');
+        vocabList.forEach(item => {
+            const card = document.createElement('div');
+            card.className = 'vocab-card';
+            card.innerHTML = `
+                <div class="zh">${item.word}</div>
+                <div class="pinyin">${item.pinyin}</div>
+                <div class="meaning">${item.translation}</div>
+                <div class="vocab-pic">${item.icon}</div>
+            `;
+            vocabGrid.appendChild(card);
+        });
+
+        // Khai báo biến quản lý trạng thái Quiz
+        let username = "";
+        let quizQuestions = [];
+        let currentQuestionIndex = 0;
+        let score = 0;
+        let isProcessing = false; // Ngăn chặn bấm liên tục lúc đang hiển thị kết quả đúng/sai
+
+        // Thuật toán xáo trộn vị trí mảng ngẫu nhiên (Fisher-Yates)
+        function shuffle(array) {
+            let currentIndex = array.length, randomIndex;
+            while (currentIndex != 0) {
+                randomIndex = Math.floor(Math.random() * currentIndex);
+                currentIndex--;
+                [array[currentIndex], array[randomIndex]] = [array[randomIndex], array[currentIndex]];
+            }
+            return array;
+        }
+
+        // Bắt đầu chế độ làm bài trắc nghiệm
+        function startQuiz() {
+            const nameInput = document.getElementById('usernameInput').value.trim();
+            if (nameInput === "") {
+                alert("Vui lòng điền họ tên của bạn trước khi bắt đầu luyện tập!");
+                return;
+            }
+            username = nameInput;
+            
+            // Xáo trộn ngẫu nhiên thứ tự 18 câu hỏi
+            quizQuestions = [...vocabList];
+            shuffle(quizQuestions);
+            
+            currentQuestionIndex = 0;
+            score = 0;
+
+            document.getElementById('studyScreen').style.display = 'none';
+            document.getElementById('quizScreen').style.display = 'block';
+            
+            showQuestion();
+        }
+
+        // Tạo câu hỏi và trộn 4 đáp án A B C D
+        function showQuestion() {
+            isProcessing = false;
+            const currentQuestion = quizQuestions[currentQuestionIndex];
+            
+            document.getElementById('progressText').innerText = `Câu hỏi: ${currentQuestionIndex + 1} / 18`;
+            document.getElementById('qChinease').innerText = currentQuestion.word;
+            document.getElementById('qPinyin').innerText = currentQuestion.pinyin;
+
+            // Xây dựng tập hợp 4 đáp án (1 đúng + 3 lựa chọn sai ngẫu nhiên)
+            let options = [currentQuestion.translation];
+            let wrongOptions = vocabList
+                .map(item => item.translation)
+                .filter(trans => trans !== currentQuestion.translation);
+            
+            shuffle(wrongOptions);
+            options.push(wrongOptions[0], wrongOptions[1], wrongOptions[2]);
+            shuffle(options); // Trộn ngẫu nhiên vị trí các câu trả lời
+
+            // Đưa dữ liệu lên các nút bấm trắc nghiệm
+            const optionButtons = document.querySelectorAll('.option-btn');
+            optionButtons.forEach((btn, index) => {
+                btn.className = "option-btn"; // Reset lại style cũ câu trước
+                const prefixes = ["A. ", "B. ", "C. ", "D. "];
+                btn.innerHTML = `${prefixes[index]}<span id="opt${index}">${options[index]}</span>`;
+                btn.dataset.answer = options[index]; 
+            });
+        }
+
+        // Kiểm tra đúng / sai khi click chọn đáp án
+        function checkAnswer(selectedIndex) {
+            if (isProcessing) return; 
+            isProcessing = true;
+
+            const optionButtons = document.querySelectorAll('.option-btn');
+            const selectedButton = optionButtons[selectedIndex];
+            const currentQuestion = quizQuestions[currentQuestionIndex];
+            
+            const isCorrect = (selectedButton.dataset.answer === currentQuestion.translation);
+
+            if (isCorrect) {
+                score++;
+                nextQuestion();
+            } else {
+                // Nếu sai: Khung câu hỏi chớp đỏ cảnh báo
+                const questionBox = document.querySelector('.question-box');
+                questionBox.classList.add('wrong-flash');
+                
+                // Tô xanh đáp án chính xác để học sinh sửa sai kịp thời
+                optionButtons.forEach(btn => {
+                    if (btn.dataset.answer === currentQuestion.translation) {
+                        btn.classList.add('correct-highlight');
+                    }
+                });
+
+                // Chờ hiệu ứng cảnh báo kết thúc sau 1.2s rồi tự chuyển câu
+                setTimeout(() => {
+                    questionBox.classList.remove('wrong-flash');
+                    nextQuestion();
+                }, 1200);
+            }
+        }
+
+        // Chuyển tiếp câu hoặc kết thúc
+        function nextQuestion() {
+            currentQuestionIndex++;
+            if (currentQuestionIndex < quizQuestions.length) {
+                showQuestion();
+            } else {
+                showResult();
+            }
+        }
+
+        // Hiển thị báo cáo và đánh giá năng lực học sinh
+        function showResult() {
+            document.getElementById('quizScreen').style.display = 'none';
+            document.getElementById('resultScreen').style.display = 'block';
+
+            document.getElementById('resultUser').innerText = `Học sinh: ${username}`;
+            document.getElementById('resultScore').innerText = `Điểm số: ${score} / 18`;
+
+            const msgBox = document.getElementById('resultMsg');
+            msgBox.className = "result-msg"; // Reset trạng thái màu sắc thông báo
+
+            // Đánh giá dựa trên thang điểm đề xuất
+            if (score === 18) {
+                msgBox.innerText = "Quá xuất sắc！真棒";
+            } else if (score >= 15 && score <= 17) {
+                msgBox.innerText = "Rất tốt！很好";
+            } else {
+                msgBox.innerText = "E hèm, đề nghị làm lại nha~";
+                msgBox.classList.add('msg-low');
+            }
+        }
+
+        // Quay lại màn hình chính học từ vựng ban đầu
+        function restartQuiz() {
+            document.getElementById('resultScreen').style.display = 'none';
+            document.getElementById('studyScreen').style.display = 'flex';
+            document.getElementById('usernameInput').value = "";
+        }
+    </script>
+</body>
+</html>
